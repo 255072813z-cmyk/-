@@ -505,3 +505,7 @@
 .name-ar-sm { font-family: var(--font-ar); font-size: 1.45rem; line-height: 1.7; color: var(--ink); }
 .name-tr { font-size: var(--fs-xs); color: var(--ink-2); font-style: italic; }
 .name-mean { font-size: var(--fs-sm); font-weight: 600; color: var(--green); }
+
+/* 古兰经目录 114 章：屏幕外的行先不画，滚到了再画（换到"古兰经"标签时不卡）。
+   占位高度和实际行高一致（实测：字号 15/17/21 像素时行高 69/76/88），返回目录时能准确回到原来的位置 */
+[data-suras] > li { content-visibility: auto; contain-intrinsic-size: auto calc(3.17rem + 21.5px); }
