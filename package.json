@@ -23,7 +23,8 @@
     "app:sync": "APP_BUILD=1 vite build && cap sync",
     "presence": "node server/dev-server.mjs 8787",
     "admin": "node scripts/build-admin.mjs",
-    "test:server": "node server/test-worker.mjs"
+    "test:server": "node server/test-worker.mjs",
+    "fuzz:server": "node server/fuzz-worker.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^8.1.2",

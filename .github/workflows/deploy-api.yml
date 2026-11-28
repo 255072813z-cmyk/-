@@ -29,8 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: 后台测试（防火墙、签名配置、匿名统计、房间、亲友圈）
-        run: npm i --no-save miniflare@3.20250718.3 && npm run test:server
+      - name: 后台测试（防火墙、签名配置、匿名统计、房间、亲友圈）+ 3000 个乱请求抗压
+        run: npm i --no-save miniflare@3.20250718.3 && npm run test:server && npm run fuzz:server
       - name: 部署
         working-directory: server
         env:
