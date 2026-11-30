@@ -12,6 +12,7 @@ import { ICONS } from '../ui/art.js';
 import { allProgress, readOn } from '../core/quran.js';
 import { cityName } from '../i18n/format.js';
 import { t, getLang } from '../i18n/index.js';
+import { servicesFor } from '../core/remote.js';
 
 export function mePage(ctx) {
   const today = ymdKey(ctx.sched.today);
@@ -19,6 +20,8 @@ export function mePage(ctx) {
   const n = s.alive ? s.cur : 0;
   const top = topTitle(s);
   const all = allProgress();
+  // 穆斯林服务（合作方名单）：后台发布了、发给这个城市、用户没关掉时才有这一行
+  const svc = servicesFor(ctx.remote, ctx.city, today, ctx.settings).length;
   const row = (href, icon, title, sub) =>
     `<a class="me-row" href="${href}"><span class="li-ico">${icon}</span><span class="me-t">${title}</span><span class="me-s">${sub}</span><span class="me-go" aria-hidden="true">›</span></a>`;
   const html = `
@@ -44,6 +47,7 @@ export function mePage(ctx) {
       ${row('#/times', ICONS.calendar, t('me.times'), t('me.timesSub', { city: cityName(ctx.city) }))}
       ${row('#/city', ICONS.pin, t('me.city'), cityName(ctx.city))}
       ${row('#/settings', ICONS.settings, t('me.settings'), t('me.settingsSub'))}
+      ${svc ? row('#/services', ICONS.masjid, t('svc.title'), t('svc.meSub', { n: svc })) : ''}
     </nav>
     <h2 class="sec">${t('me.secMore')}</h2>
     <section class="card share-card">

@@ -7,7 +7,7 @@ import { toHijri } from '../core/hijri.js';
 import { ICONS, star8 } from '../ui/art.js';
 import { t, LANGS } from '../i18n/index.js';
 import { hijriLine, cityName, remoteText } from '../i18n/format.js';
-import { effectiveOffsets } from '../core/remote.js';
+import { effectiveOffsets, hasPartners } from '../core/remote.js';
 import { getCity } from '../core/cities.js';
 import { shareFile } from '../core/share.js';
 import { ymdKey } from '../core/clock.js';
@@ -179,6 +179,15 @@ export function settingsPage(ctx) {
       <label class="switch-row"><span><b>${t('settings.stats')}</b><small>${t('settings.statsSub')}</small></span>
         <input type="checkbox" data-stats ${s.stats !== false ? 'checked' : ''}></label>
     </section>
+    ${
+      hasPartners(ctx.remote)
+        ? `<section class="card">
+      <h2 class="card-title">${star8(18)} ${t('svc.partner')}</h2>
+      <label class="switch-row"><span><b>${t('settings.partners')}</b><small>${t('settings.partnersSub')}</small></span>
+        <input type="checkbox" data-partners ${s.partners !== false ? 'checked' : ''}></label>
+    </section>`
+        : ''
+    }
 
     <p class="privacy">${t('privacy')}</p>
   </div>`;
@@ -248,6 +257,8 @@ export function settingsPage(ctx) {
       el.querySelectorAll('[data-hj]').forEach((b) => b.addEventListener('click', () => setSettings({ hijriAdjust: +b.dataset.hj, hijriManual: true })));
       el.querySelector('[data-hj-auto]').addEventListener('click', () => setSettings({ hijriAdjust: 0, hijriManual: false }));
       el.querySelector('[data-stats]').addEventListener('change', (e) => setSettings({ stats: e.target.checked }));
+      const pt = el.querySelector('[data-partners]');
+      if (pt) pt.addEventListener('change', (e) => setSettings({ partners: e.target.checked }));
       bindBackup(el, ctx);
       const al = el.querySelector('[data-autoloc]');
       al.addEventListener('change', async () => {

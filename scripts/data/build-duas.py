@@ -24,12 +24,13 @@ SRC = {
   'b': ['布哈里 {n}', 'Бухорӣ, {n}', 'аль-Бухари, {n}', 'Buxoriy, {n}', 'Бухари, {n}'],
   'm': ['穆斯林 {n}', 'Муслим, {n}', 'Муслим, {n}', 'Muslim, {n}', 'Муслим, {n}'],
   'd': ['艾布·达乌德 {n}', 'Абӯдовуд, {n}', 'Абу Дауд, {n}', 'Abu Dovud, {n}', 'Абу Дауд, {n}'],
+  't': ['提尔密济 {n}', 'Тирмизӣ, {n}', 'ат-Тирмизи, {n}', 'Termiziy, {n}', 'Термизи, {n}'],
 }
 L = ['zh', 'tg', 'ru', 'uz', 'ky']
 def src(*refs):
     return {l: '、'.join(SRC[k][i].format(n=n) for k, n in refs) if l == 'zh' else '; '.join(SRC[k][i].format(n=n) for k, n in refs) for i, l in enumerate(L)}
 def five(a): return dict(zip(L, a))
-B = lambda n: body(f'bukhari-{n}'); AD = lambda n: body(f'abudawud-{n}')
+B = lambda n: body(f'bukhari-{n}'); AD = lambda n: body(f'abudawud-{n}'); TI = lambda n: body(f'tirmidhi-{n}')
 ITEMS = [
  dict(id='eat', cat='food', ar=cut(AD(3767), 'بسم الله', 'بسم الله'), tr='Bismillāh', trc=dict(tg='Бисмиллоҳ', ru='Бисмиллях', uz='Bismilloh'),
   title=five(['吃饭前', 'Пеш аз хӯрок', 'Перед едой', 'Ovqatdan oldin', 'Тамактан мурун']),
@@ -132,6 +133,12 @@ ITEMS = [
   title=five(['开斋时', 'Ҳангоми ифтор', 'При разговении', 'Iftor qilganda', 'Ооз ачканда']),
   mean=five(['口渴消了，血脉润了，报酬定了，如果真主意欲。', 'Ташнагӣ рафт, рагҳо тар шуданд ва савоб собит гашт, иншоаллоҳ.', 'Ушла жажда, увлажнились жилы, и утвердилась награда, если пожелает Аллах.', 'Chanqoq ketdi, tomirlar namlandi va ajr sobit boʻldi, inshaalloh.', 'Суусоо кетти, тамырлар нымдалды жана сооп бекиди, иншаллах.']),
   src=src(('d', 2357))),
+ # 盖德尔夜：阿伊莎问"如果我知道哪一夜是盖德尔夜，我在那夜念什么？"圣人教她这一句（提尔米济说：良好、正确）
+ dict(id='qadr', cat='fast', ar=cut(TI(3513), 'اللهم إنك عفو', 'فاعف عني'), tr='Allāhumma innaka ʿafuwwun karīmun tuḥibbul-ʿafwa faʿfu ʿannī',
+  trc=dict(tg='Аллоҳумма иннака ъафуввун каримун туҳиббул-ъафва фаъфу ъаннӣ', ru='Аллахумма иннака афуввун карим, тухиббу-ль-афва фа-ъфу анни', uz='Allohumma innaka ʼafuvvun kariymun tuhibbul-ʼafva faʼfu ʼanniy'),
+  title=five(['盖德尔夜', 'Дар Шаби Қадр', 'В ночь аль-Кадр', 'Qadr kechasida', 'Кадыр түнүндө']),
+  mean=five(['主啊，你确是恕饶的、慷慨的，你喜爱恕饶，求你恕饶我。', 'Худоё, Ту афвкунанда ва карим ҳастӣ, афвро дӯст медорӣ, пас маро афв кун.', 'О Аллах, поистине, Ты — Прощающий, Щедрый, Ты любишь прощать, так прости же меня.', 'Allohim, albatta Sen afv qiluvchi, karamli zotsan, afvni yaxshi koʻrasan, meni afv qil.', 'Аллахым, Сен кечиримдүү, берешенсиң, кечирүүнү жакшы көрөсүң, мени кечир.']),
+  src=src(('t', 3513))),
 ]
 CATS = ['food', 'home', 'sleep', 'clean', 'mosque', 'weather', 'travel', 'people', 'heart', 'fast']
 for x in ITEMS:

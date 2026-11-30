@@ -314,3 +314,7 @@ details.fold-card[open] > summary { margin-bottom: var(--sp-3); }
 .fold-val { margin-inline-start: auto; font-family: var(--font-zh); font-size: var(--fs-sm); font-weight: 500; color: var(--muted); text-align: end; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* 改了设置、页面重画时，原来打开着的卡片不再重放展开动画 */
 details[data-restored] > :not(summary) { animation: none !important; }
+
+/* 合作方"由××支持"一行字（只在斋月页、月度时间表；后台没发布时没有） */
+.sponsor-line { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: var(--sp-3) 0 0; color: var(--muted); font-size: var(--fs-xs); text-align: center; }
+.sponsor-tag { padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; font-size: 0.85em; line-height: 1.5; }

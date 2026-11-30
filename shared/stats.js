@@ -18,6 +18,7 @@ export const FEATURES = [
   'ramadan', 'tarawih', 'quran', 'qplan',
   'masjid', 'hall', 'courtyard', 'poetry',
   'me', 'streak', 'circle', 'times', 'settings', 'city', 'here', 'share',
+  'jumuah', 'duas', 'names', 'services',
 ];
 export const MAX_ERR_KINDS = 200; // 每天最多记多少种不同的错误
 

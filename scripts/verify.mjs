@@ -1224,7 +1224,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const srcs = await page.locator('.jm-item .src').count();
   const jm = (await page.textContent('.jm-page')).replace(/\s+/g, ' ');
   check('主麻日页：7 条圣行都有出处（布哈里 877、881、883、934、935，艾布·达乌德 1047，哈基姆），今天显示晌礼时间，有"读山洞章"', items === 7 && srcs === 7 && /布哈里 877/.test(jm) && /穆斯林 854/.test(jm) && /艾布·达乌德 1067/.test(jm) && /晌礼时间 \d\d:\d\d/.test(jm) && (await page.locator('.jm-page a[href="#/quran/18"]').count()) === 1, `${items} 条`);
-  // 祈祷词：22 条，每条有阿拉伯文、译音、意思、出处；点分类跳到那一组
+  // 祈祷词：23 条，每条有阿拉伯文、译音、意思、出处；点分类跳到那一组
   await page.goto(base + '?weather=clear#/duas');
   await page.waitForSelector('.dua');
   const duas = await page.locator('.dua').count();
@@ -1233,7 +1233,7 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   // 页面长，平滑滚动要一会儿：等它停下来再看
   await page.waitForFunction(() => { const top = document.getElementById('dua-heart').getBoundingClientRect().top; return top > -5 && top < 160; }, null, { timeout: 4000 }).catch(() => {});
   const jumped = await page.evaluate(() => { const top = document.getElementById('dua-heart').getBoundingClientRect().top; return top > -5 && top < 160; });
-  check('生活中的祈祷词：22 条都有阿拉伯原文、译音、意思和出处；点分类跳到那一组', duas === 22 && full && jumped, `${duas} 条`);
+  check('生活中的祈祷词：23 条都有阿拉伯原文、译音、意思和出处；点分类跳到那一组', duas === 23 && full && jumped, `${duas} 条`);
   // 99 个尊名：99 个，今天的那个高亮
   await page.goto(base + '?weather=clear#/names');
   await page.waitForSelector('.name-cell');
@@ -1317,6 +1317,140 @@ const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch:
   const msg = (await page.textContent('[data-ob-msg]')).trim();
   const okBtn = (await page.textContent('[data-ob-city-ok]')).trim();
   check('断网又定位不到：说明"没有网络、室内可能定位不到"，给出按手机时区猜的北京，可以直接选', /没有网络/.test(msg) && /北京/.test(msg) && /北京/.test(okBtn) && (await page.locator('[data-ob-auto]:not([disabled])').count()) === 1, msg.slice(0, 30));
+  await ctx.close();
+}
+
+// 19. 预留的盈利方式（合作方）：默认什么也没有；后台发布了才出现，只在约定的地方，用户可以关掉
+//     （正式版的配置要先验签名才存进手机；这里直接放进手机里存好的那一份，检查显示规则）
+{
+  const CFG = {
+    v: 1,
+    issued: '2026-12-01T00:00:00.000Z',
+    notices: [
+      { id: 'tj', level: 'info', text: { zh: '塔吉克斯坦的公告' }, from: null, until: null, by: { zh: '杜尚别中央清真寺' }, cc: ['TJ'], cities: [] },
+      { id: 'kh', level: 'info', text: { zh: '只给苦盏的公告' }, from: null, until: null, by: null, cc: [], cities: ['khujand'] },
+    ],
+    cityOffsets: {}, hijri: {}, flags: {}, minVersion: null, store: {},
+    sponsors: [{ id: 's1', name: { zh: '某清真食品厂' }, at: ['ramadan', 'times', 'share'], from: null, until: null, cc: ['TJ'], cities: [] }],
+    services: [
+      { id: 'v1', cat: 'food', name: { zh: '老城清真餐馆' }, desc: { zh: '手抓饭、馕' }, phone: '+992 37 221 00 00', url: 'https://halal.example.tj/menu', checked: { zh: '2026 年 12 月核实营业执照' }, until: null, cc: ['TJ'], cities: [] },
+      { id: 'v2', cat: 'hajj', name: { zh: '持证朝觐旅行社' }, desc: null, phone: null, url: null, checked: { zh: '2026 年 12 月核实许可证' }, until: null, cc: ['TJ'], cities: [] },
+      { id: 'v3', cat: 'legal', name: { zh: '莫斯科法律咨询' }, desc: null, phone: null, url: null, checked: { zh: '核实' }, until: null, cc: [], cities: ['moscow'] },
+    ],
+  };
+  const settings = { city: 'dushanbe', cityConfirmed: true, modeAsked: true, lang: 'zh' };
+  // 默认：没有任何合作方信息
+  {
+    const ctx = await browser.newContext({ ...phone, timezoneId: 'Asia/Dushanbe' });
+    await ctx.addInitScript((st) => localStorage.setItem('masjid:settings', JSON.stringify(st)), settings);
+    const page = await ctx.newPage();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/times');
+    await page.waitForSelector('.times-table');
+    const t1 = await page.locator('.sponsor-line').count();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/ramadan');
+    await page.waitForSelector('.r-grid');
+    const t2 = await page.locator('.sponsor-line').count();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/me');
+    await page.waitForSelector('.me-list');
+    const t3 = await page.locator('a[href="#/services"]').count();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/settings');
+    await page.waitForSelector('[data-stats]');
+    const t4 = await page.locator('[data-partners]').count();
+    check('合作方默认全关：时间表、斋月页没有"由××支持"，"我的"没有服务入口，设置里也没有这个开关', t1 + t2 + t3 + t4 === 0, `${t1}${t2}${t3}${t4}`);
+    await ctx.close();
+  }
+  // 后台发布了：只在约定的地方出现
+  {
+    const ctx = await browser.newContext({ ...phone, timezoneId: 'Asia/Dushanbe' });
+    await ctx.addInitScript(
+      ([st, cfg]) => {
+        if (!sessionStorage.getItem('seeded')) {
+          sessionStorage.setItem('seeded', '1');
+          localStorage.setItem('masjid:settings', JSON.stringify(st));
+          localStorage.setItem('masjid:remote', JSON.stringify({ cfg, at: Date.now() }));
+        }
+      },
+      [settings, CFG],
+    );
+    const page = await ctx.newPage();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00');
+    await page.waitForSelector('[data-hero]');
+    const notes = await page.$$eval('.notice-card', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ')));
+    const homeSp = await page.locator('.sponsor-line, [data-sponsor]').count();
+    check('公告按城市发：杜尚别只看到发给塔吉克斯坦的那条，下面写着发布单位；首页没有任何赞助', notes.length === 1 && /塔吉克斯坦的公告/.test(notes[0]) && /杜尚别中央清真寺/.test(notes[0]) && homeSp === 0, notes.join(' | '));
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/times');
+    await page.waitForSelector('.times-table');
+    const tl = ((await page.textContent('.sponsor-line').catch(() => '')) || '').replace(/\s+/g, ' ');
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/ramadan');
+    await page.waitForSelector('.r-grid');
+    const rl = ((await page.textContent('.sponsor-line').catch(() => '')) || '').replace(/\s+/g, ' ');
+    await page.screenshot({ path: shots + 'partners-ramadan.png', fullPage: false });
+    check('"由××支持"一行字出现在月度时间表和斋月页（标"合作"，不能点）', /由 某清真食品厂 支持/.test(tl) && /合作/.test(tl) && /由 某清真食品厂 支持/.test(rl) && (await page.locator('.sponsor-line a').count()) === 0, tl);
+    // 礼拜相关页面没有
+    let leak = 0;
+    for (const h of ['#/pray', '#/pray/guide/fajr', '#/qibla', '#/tasbih', '#/quran', '#/duas', '#/jumuah', '#/adhkar']) {
+      await page.goto(base + '?weather=clear&now=2027-03-01T10:00' + h);
+      await page.waitForSelector('.page:not(:has(.loading))');
+      await page.waitForTimeout(150);
+      leak += await page.locator('.sponsor-line, .svc').count();
+    }
+    check('礼拜、朝向、赞念、古兰经、祈祷词、主麻日、记念页面没有任何合作方信息', leak === 0, String(leak));
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/me');
+    await page.waitForSelector('.me-list');
+    const meRow = ((await page.textContent('a[href="#/services"]').catch(() => '')) || '').replace(/\s+/g, ' ');
+    await page.click('a[href="#/services"]');
+    await page.waitForSelector('.svc');
+    const cards = await page.$$eval('.svc', (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ')));
+    const link = await page.$eval('.svc a[target="_blank"]', (a) => ({ href: a.href, rel: a.rel }));
+    await page.screenshot({ path: shots + 'partners-services.png', fullPage: true });
+    check('"我的"里出现"穆斯林服务 · 2 家"；服务页只列发给塔吉克斯坦的 2 家，每家标"合作方"和谁核实的', /穆斯林服务/.test(meRow) && /2 家/.test(meRow) && cards.length === 2 && cards.every((c) => /合作方/.test(c) && /核实/.test(c)) && !cards.some((c) => /莫斯科/.test(c)), meRow);
+    check('合作方网址在新窗口打开，不带来源信息（noopener noreferrer），电话可以直接拨', link.href === 'https://halal.example.tj/menu' && /noopener/.test(link.rel) && /noreferrer/.test(link.rel) && (await page.locator('.svc a[href^="tel:+992"]').count()) === 1, link.rel);
+    // 用户关掉
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/settings');
+    await page.waitForSelector('[data-partners]');
+    await page.click('[data-partners]');
+    await page.waitForTimeout(150);
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/times');
+    await page.waitForSelector('.times-table');
+    const off1 = await page.locator('.sponsor-line').count();
+    await page.goto(base + '?weather=clear&now=2027-03-01T10:00#/me');
+    await page.waitForSelector('.me-list');
+    const off2 = await page.locator('a[href="#/services"]').count();
+    check('设置里关掉"显示合作方信息"：时间表上的一行字、"我的"里的服务入口都不见了', off1 === 0 && off2 === 0, `${off1}${off2}`);
+    await ctx.close();
+  }
+}
+
+// 20. 季节念词：都尔黑哲月 9–13 日首页有塔什利克大赞；斋月最后十夜有盖德尔夜的祈祷词
+{
+  const ctx = await browser.newContext({ ...phone, timezoneId: 'Asia/Dushanbe' });
+  await ctx.addInitScript(() => localStorage.setItem('masjid:settings', JSON.stringify({ city: 'dushanbe', cityConfirmed: true, modeAsked: true, lang: 'zh', ...(JSON.parse(sessionStorage.getItem('extra') || '{}')) })));
+  const page = await ctx.newPage();
+  await page.goto(base + '?weather=clear&now=2027-05-15T10:00');
+  await page.waitForSelector('.season-card [data-season-body] .season-ar', { timeout: 8000 }).catch(() => {});
+  const tk = ((await page.textContent('.season-card').catch(() => '')) || '').replace(/\s+/g, ' ');
+  await page.locator('.season-card').scrollIntoViewIfNeeded().catch(() => {});
+  await page.screenshot({ path: shots + 'season-takbir.png' });
+  check('都尔黑哲月 9 日：首页有"塔什利克大赞"，写明时间（9 日晨礼到 13 日晡礼）、第 1 天、瓦直卜、出处', /塔什利克大赞/.test(tk) && /第 1 天/.test(tk) && /晡礼/.test(tk) && /瓦直卜/.test(tk) && /希达亚/.test(tk) && /وَلِلَّهِ الْحَمْدُ/.test(tk), tk.slice(0, 40));
+  await page.goto(base + '?weather=clear&now=2027-05-19T20:30');
+  await page.waitForSelector('[data-hero]');
+  const after = await page.locator('.season-card').count();
+  check('都尔黑哲月 13 日昏礼以后：塔什利克大赞的卡片收起', after === 0, String(after));
+  await page.goto(base + '?weather=clear&now=2027-03-01T21:00');
+  await page.waitForSelector('.season-card [data-season-body] .season-ar', { timeout: 8000 }).catch(() => {});
+  const qd = ((await page.textContent('.season-card').catch(() => '')) || '').replace(/\s+/g, ' ');
+  await page.locator('.season-card').scrollIntoViewIfNeeded().catch(() => {});
+  await page.screenshot({ path: shots + 'season-qadr.png' });
+  check('斋月第 23 夜：首页有"盖德尔夜"，写着"今夜是斋月第 23 夜 · 单数夜"和提尔密济 3513 的祈祷词', /今夜是斋月第 23 夜/.test(qd) && /单数夜/.test(qd) && /提尔密济 3513/.test(qd) && /اللهم إنك عفو/.test(qd.replace(/[\u064B-\u0652\u0670]/g, '')), qd.slice(0, 40));
+  await page.goto(base + '?weather=clear&now=2026-12-17T10:00');
+  await page.waitForSelector('[data-hero]');
+  check('平常日子首页没有季节卡片', (await page.locator('.season-card').count()) === 0);
+  // 年纪大的人：不加卡片，只在主卡片里说一句
+  await page.evaluate(() => sessionStorage.setItem('extra', JSON.stringify({ mode: 'elder' })));
+  await page.goto(base + '?weather=clear&now=2027-05-16T10:00');
+  await page.waitForSelector('[data-hero]');
+  const el = ((await page.textContent('[data-hero]')) || '').replace(/\s+/g, ' ');
+  check('年纪大的人模式：不加卡片，主卡片里一句"这几天每番主命拜后，念一遍塔什利克大赞"', /念一遍塔什利克大赞/.test(el) && (await page.locator('.season-card').count()) === 0, el.slice(0, 30));
   await ctx.close();
 }
 

@@ -92,3 +92,10 @@ td button { white-space: nowrap; }
 .security table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
 .security td { padding: 4px 6px; border-bottom: 1px solid #e2d6bb; }
 .security tr.bad td { color: #9b3a26; }
+.langs { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 6px; margin: 4px 0 8px; }
+.langs input { width: 100%; }
+.target { margin: 8px 0; padding: 8px; border: 1px dashed var(--line); border-radius: 10px; }
+.target select[multiple] { width: 100%; max-width: 420px; display: block; margin-top: 4px; }
+/* 没勾选的公告、赞助位：只显示勾选框，勾上才展开（手机上不用翻很长的表单） */
+[data-notice]:has(> label [data-n-on]:not(:checked)) > :not(:first-child),
+[data-sponsor]:has(> label [data-s-on]:not(:checked)) > :not(:first-child) { display: none; }

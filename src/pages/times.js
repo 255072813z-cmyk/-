@@ -6,6 +6,7 @@ import { ICONS, star8 } from '../ui/art.js';
 import { t } from '../i18n/index.js';
 import { cityName } from '../i18n/format.js';
 import { shareText, shareImage, shareLink } from '../core/share.js';
+import { sponsorLine } from '../ui/sponsor.js';
 
 const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
@@ -58,6 +59,7 @@ export function timesPage(ctx, offset = 0) {
         <tbody>${rows.join('')}</tbody>
       </table>
       <p class="note">${ctx.official ? t('times.noteOfficial') : t('times.note')}</p>
+      ${sponsorLine(ctx, 'times')}
     </section>
     <div class="step-btns no-print">
       <button type="button" class="btn btn-primary" data-share-img>${ICONS.share}${t('times.shareImage')}</button>

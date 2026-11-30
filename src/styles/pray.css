@@ -509,3 +509,12 @@
 /* 古兰经目录 114 章：屏幕外的行先不画，滚到了再画（换到"古兰经"标签时不卡）。
    占位高度和实际行高一致（实测：字号 15/17/21 像素时行高 69/76/88），返回目录时能准确回到原来的位置 */
 [data-suras] > li { content-visibility: auto; contain-intrinsic-size: auto calc(3.17rem + 21.5px); }
+
+/* 穆斯林服务（合作方名单） */
+.svc-note { margin: 0 0 var(--sp-4); padding: 10px 12px; border-radius: var(--r-sm); background: var(--bg-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
+.svc-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); margin: 0 0 var(--sp-1); font-size: var(--fs-lg); color: var(--ink); }
+.svc-tag { flex: none; padding: 0 6px; border: 1px solid var(--line); border-radius: 4px; color: var(--muted); font-size: var(--fs-xs); font-weight: 500; }
+.svc-desc { margin: 0 0 var(--sp-2); color: var(--ink-2); line-height: 1.6; }
+.svc-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin: var(--sp-2) 0; }
+.svc-actions .btn { margin: 0; }
+.svc .src { margin-top: var(--sp-1); }

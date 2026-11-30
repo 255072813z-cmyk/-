@@ -12,6 +12,7 @@ import { cheer } from '../../ui/cheer.js';
 import { onFast } from '../../core/badges.js';
 import { fastingPage } from './fasting.js';
 import { setCount } from '../../ui/motion.js';
+import { sponsorLine } from '../../ui/sponsor.js';
 import { dateShort, durHTML, cityName } from '../../i18n/format.js';
 
 const dur = (ms) => durHTML(ms, true);
@@ -142,6 +143,7 @@ export function ramadanPage(ctx) {
         }
       </div>
     </div>
+    ${sponsorLine(ctx, 'ramadan')}
   </div>`;
 
   function redrawDays(el) {

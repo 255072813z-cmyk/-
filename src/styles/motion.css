@@ -158,8 +158,8 @@ details[open] > :not(summary) { animation: fold-open 0.3s var(--ease-out) backwa
 .names-grid .name-cell:nth-child(12), .jm-list .jm-item:nth-child(12), .tools .tool:nth-child(12), .dua-cats .chip:nth-child(12) { animation-delay: 0.385s; }
 .names-grid .name-cell:nth-child(n + 13) { animation: none; }
 .name-today .name-ar { animation: pop-soft 0.6s 0.1s var(--ease-spring) backwards; }
-[data-ayah-body].is-in > * { animation: rise-in 0.4s var(--ease-out) backwards; }
-[data-ayah-body].is-in > :nth-child(2) { animation-delay: 0.08s; }
-[data-ayah-body].is-in > :nth-child(3) { animation-delay: 0.16s; }
+[data-ayah-body].is-in > *, [data-season-body].is-in > * { animation: rise-in 0.4s var(--ease-out) backwards; }
+[data-ayah-body].is-in > :nth-child(2), [data-season-body].is-in > :nth-child(2) { animation-delay: 0.08s; }
+[data-ayah-body].is-in > :nth-child(3), [data-season-body].is-in > :nth-child(n+3) { animation-delay: 0.16s; }
 .mode-opt.is-on { animation: pop-in 0.35s var(--ease-spring); }
 .chip:active, .text-btn:active { transform: scale(0.95); }

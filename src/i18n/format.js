@@ -46,5 +46,5 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', 
 export function remoteText(obj) {
   if (!obj) return '';
   const l = getLang();
-  return esc(obj[l] || obj.ru || obj.tg || obj.zh || '');
+  return esc(obj[l] || obj.ru || obj.tg || obj.zh || Object.values(obj)[0] || '');
 }

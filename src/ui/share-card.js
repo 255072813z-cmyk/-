@@ -7,6 +7,9 @@ import { toHijri } from '../core/hijri.js';
 import { t, getLang } from '../i18n/index.js';
 import { cityName } from '../i18n/format.js';
 import { shareLink } from '../core/share.js';
+import { sponsorFor } from '../core/remote.js';
+import { ymdKey } from '../core/clock.js';
+import { remoteText } from '../i18n/format.js';
 
 const W = 1080;
 const H = 1350;
@@ -64,7 +67,10 @@ export async function drawTimesCard(ctx, ymd = ctx.sched.today) {
     if (p === 'fajr') rows.push({ name: t('prayer.sunrise'), time: fmtHM(T.sunrise), main: false });
   }
   const note = ctx.official ? t('times.shareNoteOfficial') : t('times.shareNote');
-  await fontsReady([title, city, date, hijri, note, t('shareImg.footer'), ...rows.map((r) => r.name)]);
+  // 合作方"由××支持"一行字（后台发布了、用户没关掉时才有；只在礼拜时间图片上，经文、圣训图片上永远没有）
+  const sp = sponsorFor(ctx.remote, 'share', ctx.city, ymdKey(ymd), ctx.settings);
+  const spLine = sp ? unesc(t('sponsor.line', { name: remoteText(sp.name) })) : '';
+  await fontsReady([title, city, date, hijri, note, spLine, t('shareImg.footer'), ...rows.map((r) => r.name)]);
 
   const cv = document.createElement('canvas');
   cv.width = W;
@@ -138,16 +144,22 @@ export async function drawTimesCard(ctx, ymd = ctx.sched.today) {
   });
 
   // 说明和页脚
+  const base = top + rowH * rows.length;
   g.textAlign = 'center';
   g.fillStyle = C.muted;
   fit(g, note, W - 140, 28, 400, SANS);
-  g.fillText(note, W / 2, top + rowH * rows.length + 62);
+  g.fillText(note, W / 2, base + (sp ? 50 : 62));
   // 下载地址（设置了网站地址或商店链接时才有）
   const link = shareLink(ctx.remote);
   if (link) {
     g.fillStyle = C.green;
     fit(g, link.replace(/^https:\/\//, ''), W - 140, 30, 700, SANS);
-    g.fillText(link.replace(/^https:\/\//, ''), W / 2, top + rowH * rows.length + 112);
+    g.fillText(link.replace(/^https:\/\//, ''), W / 2, base + (sp ? 92 : 112));
+  }
+  if (sp) {
+    g.fillStyle = C.muted;
+    fit(g, spLine, W - 160, 24, 400, SANS);
+    g.fillText(spLine, W / 2, base + (link ? 130 : 92));
   }
   g.fillStyle = C.green;
   g.fillRect(0, H - 110, W, 110);
@@ -165,6 +177,9 @@ export async function drawTimesCard(ctx, ymd = ctx.sched.today) {
   cv.dataset.lang = getLang();
   return cv;
 }
+
+// remoteText 给网页用，转义过；画到图片上要还原成原来的字
+const unesc = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
 /** 把一段字按宽度折成几行（有空格的语言按词折，中文按字折） */
 function wrap(g, text, max) {

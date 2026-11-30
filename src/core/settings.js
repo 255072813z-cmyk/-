@@ -28,6 +28,7 @@ const DEFAULTS = {
   hijriAdjust: 0, // 伊斯兰历按当地宣布调整（天）——只在 hijriManual 为 true 时使用
   hijriManual: false, // false：跟随当地宣布（后台发布的调整）；true：用户自己调
   stats: true, // 匿名使用统计（可关闭）
+  partners: true, // 显示合作方信息（服务页、"由××支持"一行字）；后台没发布时什么也不显示
   autoLoc: false, // 自动定位：用"我的位置"时，每次打开应用自动更新位置和时区（位置只在手机上用）
   lang: 'tg', // tg 塔吉克语 / ru 俄语 / uz 乌兹别克语 / ky 吉尔吉斯语 / zh 中文；第一次打开按手机语言选，都不是就用塔吉克语
 };
@@ -66,6 +67,7 @@ export function normalizeSettings(saved) {
   out.remind = bool(s.remind, true);
   out.sound = bool(s.sound, false);
   out.stats = bool(s.stats, true);
+  out.partners = bool(s.partners, true);
   out.autoLoc = bool(s.autoLoc, false) && out.city === 'here';
   const o = s.offsets || {};
   out.offsets = {};

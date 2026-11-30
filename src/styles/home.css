@@ -218,6 +218,7 @@ details.method summary { color: var(--green); font-weight: 600; }
 .notice-card { border-color: var(--gold); background: var(--gold-soft); }
 .notice-card.is-warn { border-color: var(--danger); }
 .notice-text { white-space: pre-line; margin-bottom: 8px; }
+.notice-by { margin: -4px 0 8px; color: var(--ink-2); font-size: var(--fs-sm); text-align: end; }
 .notice-card .btn-sm { margin-top: 4px; }
 .notice-slot:empty { display: none; }
 .jumuah { white-space: nowrap; }
@@ -404,3 +405,19 @@ body.is-onboarding .tabbar, body.is-onboarding .topnav, body.is-onboarding .topb
 .hero-zone { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
 .list-city { margin-inline-start: auto; font-family: var(--font-zh); font-size: var(--fs-xs); font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 50%; }
 .tz-note { margin: -4px 0 var(--sp-3); padding: 8px 12px; border-radius: var(--r-sm); background: var(--bg-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.55; }
+
+/* 季节念词：塔什利克大赞、盖德尔夜（一年只有十几天出现） */
+.season-card { border-inline-start: 3px solid var(--gold); }
+.season-card.is-qadr { border-inline-start-color: #5a6f9c; }
+.season-when { margin: 0 0 var(--sp-2); font-weight: 600; color: var(--ink); line-height: 1.55; }
+.season-odd { display: inline-block; padding: 1px 8px; border-radius: 99px; background: var(--gold-soft); color: var(--gold-ink); font-size: var(--fs-xs); font-weight: 700; vertical-align: 1px; }
+.season-lead { margin: 0 0 var(--sp-2); color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.6; }
+.src-inline { color: var(--muted); font-size: var(--fs-xs); white-space: nowrap; }
+.season-ar { font-size: 1.5rem; line-height: 2; margin: var(--sp-1) 0 var(--sp-1); }
+.season-tr { margin: 0 0 var(--sp-1); font-style: italic; color: var(--ink-2); font-size: 0.95rem; line-height: 1.6; }
+.season-mean { margin: 0 0 var(--sp-2); line-height: 1.7; }
+.season-card .card-title > svg { width: 18px; height: 18px; flex: none; }
+.season-card .card-title > svg path { fill: var(--gold); }
+.season-rule { margin: 0; }
+.season-card .src { margin: var(--sp-1) 0 0; }
+.hero-season { color: var(--gold-ink); }

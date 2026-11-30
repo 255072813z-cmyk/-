@@ -6,7 +6,7 @@
 // 其他入口都在底部导航里。
 // 两种显示方式（第一次打开时问一句，设置里随时改）：
 //   年轻人：精致简洁；年纪大的人：大字极简，首页只有时间和下一番。
-import { t, L, getLang } from '../i18n/index.js';
+import { t, L, TR, getLang } from '../i18n/index.js';
 import { dateLine, hijriLine, durHTML, cityName, remoteText, esc } from '../i18n/format.js';
 import { fmtHM, splitDuration, addDays, ymdKey, offsetAt, deviceOffsetNow, utcLabel } from '../core/clock.js';
 import { PRAYERS, skyPhase, highLatitudeDay, METHODS } from '../core/prayer-times.js';
@@ -18,7 +18,7 @@ import { isHeavyRain } from '../core/weather.js';
 import { homeRamadanCard } from './ramadan/card.js';
 import { ramadanStatus } from '../core/ramadan.js';
 import { sunnahReasons } from '../core/fasting.js';
-import { festivalOf } from '../core/festival.js';
+import { festivalOf, seasonOf } from '../core/festival.js';
 import { isNativeApp, platform } from '../core/api.js';
 import { activeNotices, dismissNotice, updateLink } from '../core/remote.js';
 import { prayedOn, togglePrayed, prayedDays } from '../core/prayed.js';
@@ -157,6 +157,54 @@ function fillAyah(root, ctx) {
     });
 }
 
+// ---------- 季节念词：塔什利克大赞（都尔黑哲月 9–13 日）、盖德尔夜（斋月最后十夜） ----------
+// 一年只有十几天用得到，内容按需下载（断网也能看：整个应用已预先存在手机里）
+let SEASON = null;
+const loadSeason = () => (SEASON ? Promise.resolve(SEASON) : import('../content/season.js').then((m) => (SEASON = m)));
+const seasonNow = (ctx) => seasonOf(ctx.sched.today, ctx.hijriAdjust, ctx.now >= ctx.sched.times.maghrib);
+const pick = (o) => o[getLang()] || o.ru;
+function recite(x) {
+  const tr = TR(x);
+  return `<p class="ar season-ar" lang="ar" dir="rtl">${x.ar}</p>
+    <p class="season-tr" lang="${tr.lang}">${tr.text}</p>
+    <p class="season-mean">${pick(x.mean)}</p>`;
+}
+function seasonBody(s) {
+  if (s.id === 'takbir')
+    return `<p class="season-when">${t('season.takbirDay', { n: s.day })}</p>
+    ${recite(SEASON.TAKBIR)}
+    <p class="note season-rule">${t('season.takbirRule')}</p>
+    <p class="src">${t('common.source', { src: t('season.takbirSrc') })}</p>`;
+  return `<p class="season-when">${t(s.tonight ? 'season.qadrTonight' : 'season.qadrEvening', { n: s.night })}${s.odd ? ` <span class="season-odd">${t('season.qadrOdd')}</span>` : ''}</p>
+    <p class="season-lead">${t('fast.lastTenText')} <span class="src-inline">(${t('fast.lastTenSrc')})</span></p>
+    <p class="season-lead">${t('season.qadrAsk')}</p>
+    ${recite(SEASON.QADR)}
+    <p class="src">${t('common.source', { src: pick(SEASON.QADR.src) })}</p>`;
+}
+function seasonCard(ctx) {
+  const s = seasonNow(ctx);
+  if (!s) return '';
+  return `<section class="card season-card is-${s.id}" data-season>
+    <h2 class="card-title">${s.id === 'qadr' ? ICONS.ramadan : star8(16)} ${t('season.' + s.id + 'Title')}</h2>
+    <div data-season-body>${SEASON ? seasonBody(s) : '<div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>'}</div>
+  </section>`;
+}
+function fillSeason(root, ctx) {
+  if (!root.querySelector('[data-season] .skel')) return;
+  loadSeason()
+    .then(() => {
+      const box = root.querySelector('[data-season-body]');
+      const s = seasonNow(ctx);
+      if (!box || !s) return;
+      box.innerHTML = seasonBody(s);
+      box.classList.add('is-in');
+    })
+    .catch(() => {
+      const card = root.querySelector('[data-season]');
+      if (card) card.remove();
+    });
+}
+
 /** 今日圣训（每天一句，可以分享给亲友） */
 function hadithCard(ctx) {
   return `<section class="card hadith-card">
@@ -248,7 +296,7 @@ function bindNotifyCard(root) {
 
 /** 后台发布的公告（纯文字）和"请更新应用"提示 */
 function noticesHTML(ctx) {
-  const list = activeNotices(ctx.remote, ymdKey(ctx.sched.today));
+  const list = activeNotices(ctx.remote, ymdKey(ctx.sched.today), ctx.city);
   const upd = updateLink(ctx.remote, platform());
   return (
     (upd
@@ -259,6 +307,7 @@ function noticesHTML(ctx) {
       .map(
         (n) => `<section class="card notice-card ${n.level === 'warn' ? 'is-warn' : ''}" role="${n.level === 'warn' ? 'alert' : 'status'}">
         <p class="notice-text">${remoteText(n.text)}</p>
+        ${n.by ? `<p class="notice-by">— ${remoteText(n.by)}</p>` : ''}
         <button type="button" class="btn btn-ghost btn-sm" data-notice-ok="${n.id}">${t('home.noticeOk')}</button></section>`,
       )
       .join('')
@@ -342,6 +391,7 @@ function heroBody(ctx, elder) {
   const fajrWarn = s.current === 'fajr' ? `<p class="hero-warn">${t('home.fajrEnd', { time: fmtHM(s.times.sunrise) })}</p>` : '';
   const followTarget = s.current || s.next;
   const wx = elder ? weatherLine(ctx) : '';
+  const season = elder ? seasonNow(ctx) : null;
   return `${greetHTML(ctx, elder)}
     <p class="hero-now">${nowLine}</p>
     ${fajrWarn}
@@ -353,6 +403,7 @@ function heroBody(ctx, elder) {
     <span class="sr-only" data-sr-count></span>
     <p class="hero-soon" data-soon aria-live="polite">${soonText(ctx)}</p>
     ${wx ? `<p class="hero-wx">${wx}</p>` : ''}
+    ${season && season.id === 'takbir' ? `<p class="hero-wx hero-season">${t('season.takbirShort')}</p>` : ''}
     <a class="btn btn-primary btn-wide" href="#/pray/guide/${followTarget}">${t('home.follow', { name: t('prayer.' + followTarget) })}</a>`;
 }
 
@@ -499,6 +550,7 @@ export function homePage(ctx) {
     ${timesCard(ctx, false)}
     <div class="ramadan-slot" data-ramadan>${fastHTML(ctx)}</div>
     ${s.today.wd === 5 ? jumuahRow() : ''}
+    ${seasonCard(ctx)}
     ${adhkarCard(ctx)}
     ${ayahCard(ctx)}
     ${hadithCard(ctx)}
@@ -516,6 +568,7 @@ export function homePage(ctx) {
       if (!elder) {
         fillHadith(el, ctx);
         fillAyah(el, ctx);
+        fillSeason(el, ctx);
       }
       el.querySelectorAll('[data-prayed]').forEach((b) =>
         b.addEventListener('click', () => {

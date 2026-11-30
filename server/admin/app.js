@@ -2,7 +2,7 @@
 // - 口令只放在 sessionStorage（关掉标签页就没了）
 // - 私钥文件只在本地读取、签名，绝不上传
 // - 所有显示的数据都按纯文字处理（esc），防止注入
-import { sanitizeConfig, signBody, generateKeys, PRAYERS, FLAGS, LANGS } from './remote-config.js';
+import { sanitizeConfig, signBody, generateKeys, PRAYERS, FLAGS, LANGS, COUNTRIES, SPONSOR_PLACES, SERVICE_CATS, LIMITS } from './remote-config.js';
 import { CITY_NAMES } from './city-names.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -23,6 +23,7 @@ const LABELS = {
     ramadan: '封斋/斋月', tarawih: '间歇拜', quran: '读古兰经', qplan: '古兰经 30 天计划',
     masjid: '清真寺入口', hall: '礼拜大殿', courtyard: '庭院', poetry: '诗歌夜',
     me: '我的', streak: '坚持与徽章', circle: '亲友圈', times: '月时间表', settings: '设置', city: '选择城市', here: '用我的位置', share: '分享',
+    jumuah: '主麻日', duas: '祈祷词', names: '99 个尊名', services: '穆斯林服务（合作方）',
   },
   flags: { masjid: '清真寺三个空间', presence: '在线人数', weather: '天气提示', stats: '匿名统计' },
 };
@@ -295,8 +296,72 @@ function textInputs(prefix, val = {}, area = true) {
     .join('');
 }
 
+const CC_NAMES = { TJ: '塔吉克斯坦', UZ: '乌兹别克斯坦', KG: '吉尔吉斯斯坦', RU: '俄罗斯', CN: '中国' };
+const PLACE_NAMES = { ramadan: '斋月页', times: '月度时间表', share: '分享出去的礼拜时间图片' };
+const CAT_NAMES = { food: '清真餐饮', shop: '清真商店', hajj: '朝觐/副朝（持证旅行社）', learn: '学习（古兰经、语言课）', legal: '法律与证件咨询', qurbani: '代宰古尔邦' };
+
+/** 短文字（名称）：每种语言一个单行输入框 */
+function shortInputs(prefix, v = {}, max = LIMITS.name) {
+  return `<div class="langs">${LANGS.map((l) => `<input data-${prefix}-${l} placeholder="${LANG_NAMES[l]}" maxlength="${max}" value="${esc(v[l] || '')}">`).join('')}</div>`;
+}
+
+/** 发给谁：国家勾选 + 城市多选（都不选 = 所有人） */
+function targetInputs(x = {}) {
+  const cc = x.cc || [];
+  const cities = x.cities || [];
+  return `<div class="target"><span class="note">发给谁（都不选 = 所有用户）：</span>
+    <div class="checks">${COUNTRIES.map((c) => `<label><input type="checkbox" data-t-cc="${c}" ${cc.includes(c) ? 'checked' : ''}> ${CC_NAMES[c]}</label>`).join('')}</div>
+    <label>或只发给这些城市（按住 Ctrl / ⌘ 多选；用"我的位置"的人按最近的城市算）
+      <select multiple size="4" data-t-cities>${CITY_NAMES.map((c) => `<option value="${esc(c.id)}" ${cities.includes(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label></div>`;
+}
+function readTarget(el) {
+  const cc = $$('[data-t-cc]', el).filter((b) => b.checked).map((b) => b.dataset.tCc);
+  const sel = $('[data-t-cities]', el);
+  const cities = sel ? [...sel.selectedOptions].map((o) => o.value) : [];
+  return { ...(cc.length ? { cc } : {}), ...(cities.length ? { cities } : {}) };
+}
+const newId = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+function sponsorBlock(i, x = {}) {
+  const at = x.at || [];
+  return `<div class="notice" data-sponsor="${i}">
+    <label><input type="checkbox" data-s-on ${x.name ? 'checked' : ''}> 赞助 ${i + 1}</label>
+    <p class="note">只写赞助方的名字（不能写网址）。手机上显示成"由 ×× 支持"，不能点、不跳转。</p>
+    ${shortInputs('s', x.name || {})}
+    <div class="checks">${SPONSOR_PLACES.map((p) => `<label><input type="checkbox" data-s-at="${p}" ${at.includes(p) ? 'checked' : ''}> ${PLACE_NAMES[p]}</label>`).join('')}</div>
+    <div class="row"><label>从 <input type="date" data-s-from value="${esc(x.from || '')}"></label><label>到 <input type="date" data-s-until value="${esc(x.until || '')}"></label></div>
+    ${targetInputs(x)}
+    <input type="hidden" data-s-id value="${esc(x.id || '')}">
+  </div>`;
+}
+
+function addService(x = {}) {
+  const box = document.createElement('div');
+  box.className = 'notice';
+  box.dataset.service = '';
+  box.innerHTML = `<div class="row"><label>分类 <select data-v-cat>${SERVICE_CATS.map((c) => `<option value="${c}" ${x.cat === c ? 'selected' : ''}>${CAT_NAMES[c]}</option>`).join('')}</select></label>
+      <label>上架到 <input type="date" data-v-until value="${esc(x.until || '')}"></label>
+      <button type="button" class="ghost" data-v-del>删除这一家</button></div>
+    <label>名称</label>${shortInputs('v-name', x.name || {})}
+    <label>一句介绍（每种语言最多 ${LIMITS.desc} 字）</label>${shortInputs('v-desc', x.desc || {}, LIMITS.desc)}
+    <div class="row"><label>电话 <input data-v-phone placeholder="+992 …" maxlength="24" value="${esc(x.phone || '')}"></label>
+      <label>网址（只能 https）<input data-v-url placeholder="https://…" maxlength="300" value="${esc(x.url || '')}"></label></div>
+    <label>谁、什么时候核实的（必填，例如"2027 年 1 月 由××核实营业执照"）</label>${shortInputs('v-checked', x.checked || {})}
+    ${targetInputs(x)}
+    <input type="hidden" data-v-id value="${esc(x.id || '')}">`;
+  $('[data-v-del]', box).addEventListener('click', () => {
+    box.remove();
+    updatePreview();
+  });
+  $('[data-services]').appendChild(box);
+}
+$('[data-add-service]').addEventListener('click', () => {
+  addService();
+  updatePreview();
+});
+
 function fillForm(cfg) {
-  const c = cfg || { notices: [], hijri: {}, cityOffsets: {}, flags: {}, store: {} };
+  const c = cfg || { notices: [], hijri: {}, cityOffsets: {}, flags: {}, store: {}, sponsors: [], services: [] };
   const ns = $('[data-notices]');
   ns.innerHTML = [0, 1, 2]
     .map((i) => {
@@ -307,6 +372,8 @@ function fillForm(cfg) {
         <label>从 <input type="date" data-n-from value="${esc(n.from || '')}"></label>
         <label>到 <input type="date" data-n-until value="${esc(n.until || '')}"></label></div>
         ${textInputs('n', n.text || {})}
+        <label>发布单位（可不填；例如"杜尚别中央清真寺"，显示在公告下面）</label>${shortInputs('n-by', n.by || {})}
+        ${targetInputs(n)}
         <input type="hidden" data-n-id value="${esc(n.id || '')}">
       </div>`;
     })
@@ -329,6 +396,9 @@ function fillForm(cfg) {
   tb.innerHTML = '';
   for (const [id, o] of Object.entries(c.cityOffsets)) addOffsetRow(id, o);
   $('[data-flags]').innerHTML = FLAGS.map((k) => `<label><input type="checkbox" data-flag="${k}" ${c.flags[k] === false ? '' : 'checked'}> ${LABELS.flags[k]}</label>`).join('');
+  $('[data-sponsors]').innerHTML = [0, 1, 2].map((i) => sponsorBlock(i, (c.sponsors || [])[i])).join('');
+  $('[data-services]').innerHTML = '';
+  for (const x of c.services || []) addService(x);
   $('[data-min-version]').value = c.minVersion || '';
   $('[data-store-android]').value = c.store.android || '';
   $('[data-store-ios]').value = c.store.ios || '';
@@ -356,12 +426,36 @@ const val = (el, s) => ($(s, el) ? $(s, el).value.trim() : '');
 const texts = (el, prefix) => Object.fromEntries(LANGS.map((l) => [l, val(el, `[data-${prefix}-${l}]`)]).filter(([, v]) => v));
 
 function readForm() {
-  const raw = { v: 1, issued: new Date().toISOString(), notices: [], hijri: {}, cityOffsets: {}, flags: {}, store: {} };
+  const raw = { v: 1, issued: new Date().toISOString(), notices: [], hijri: {}, cityOffsets: {}, flags: {}, store: {}, sponsors: [], services: [] };
   for (const el of $$('[data-notice]')) {
     if (!$('[data-n-on]', el).checked) continue;
     const id = val(el, '[data-n-id]') || 'n' + Date.now().toString(36) + el.dataset.notice;
     $('[data-n-id]', el).value = id;
-    raw.notices.push({ id, level: val(el, '[data-n-level]'), text: texts(el, 'n'), from: val(el, '[data-n-from]') || undefined, until: val(el, '[data-n-until]') || undefined });
+    const by = texts(el, 'n-by');
+    raw.notices.push({ id, level: val(el, '[data-n-level]'), text: texts(el, 'n'), from: val(el, '[data-n-from]') || undefined, until: val(el, '[data-n-until]') || undefined, ...(Object.keys(by).length ? { by } : {}), ...readTarget(el) });
+  }
+  for (const el of $$('[data-sponsor]')) {
+    if (!$('[data-s-on]', el).checked) continue;
+    const id = val(el, '[data-s-id]') || newId('s');
+    $('[data-s-id]', el).value = id;
+    const at = $$('[data-s-at]', el).filter((b) => b.checked).map((b) => b.dataset.sAt);
+    raw.sponsors.push({ id, name: texts(el, 's'), at, from: val(el, '[data-s-from]') || undefined, until: val(el, '[data-s-until]') || undefined, ...readTarget(el) });
+  }
+  for (const el of $$('[data-service]')) {
+    const id = val(el, '[data-v-id]') || newId('v');
+    $('[data-v-id]', el).value = id;
+    const desc = texts(el, 'v-desc');
+    raw.services.push({
+      id,
+      cat: val(el, '[data-v-cat]'),
+      name: texts(el, 'v-name'),
+      ...(Object.keys(desc).length ? { desc } : {}),
+      phone: val(el, '[data-v-phone]') || undefined,
+      url: val(el, '[data-v-url]') || undefined,
+      checked: texts(el, 'v-checked'),
+      until: val(el, '[data-v-until]') || undefined,
+      ...readTarget(el),
+    });
   }
   for (const el of $$('[data-hj]')) {
     if ($('[data-h-on]', el).checked) raw.hijri[el.dataset.hj] = { adjust: Number(val(el, '[data-h-adj]')), src: texts(el, 'h') };
@@ -392,6 +486,19 @@ function problems(raw, clean) {
   for (const cc of Object.keys(raw.hijri)) if (!clean.hijri[cc]) out.push(`伊斯兰历（${cc}）没写依据，不会发布。`);
   for (const id of Object.keys(raw.cityOffsets)) if (!clean.cityOffsets[id]) out.push(`${CITY[id] || id} 的时间校正没写来源或分钟数超出 ±30，不会发布。`);
   if (Object.keys(raw.cityOffsets).length !== $$('[data-offsets] tr').length) out.push('同一个城市填了两行，只用最后一行。');
+  const lost = (list, cleanList) => list.filter((x) => !cleanList.some((y) => y.id === x.id));
+  const hasUrl = (o) => Object.values(o || {}).some((v) => /https?:|www\.|<|>/i.test(v));
+  for (const n of lost(raw.notices, clean.notices)) if (Object.keys(n.text || {}).length) out.push('有一条公告的"发给谁"选得不对，不会发布。');
+  for (const x of lost(raw.sponsors, clean.sponsors))
+    out.push(`赞助"${(x.name && (x.name.zh || x.name.ru)) || x.id}"不会发布：${!Object.keys(x.name || {}).length ? '没写名字' : hasUrl(x.name) ? '名字里不能有网址' : !x.at.length ? '没选显示在哪' : '"发给谁"选得不对'}。`);
+  for (const x of lost(raw.services, clean.services))
+    out.push(`服务"${(x.name && (x.name.zh || x.name.ru)) || x.id}"不会发布：${!Object.keys(x.name || {}).length ? '没写名称' : hasUrl(x.name) ? '名称里不能有网址' : !Object.keys(x.checked || {}).length ? '没写谁核实的' : '"发给谁"选得不对'}。`);
+  for (const x of clean.services) {
+    const r = raw.services.find((y) => y.id === x.id) || {};
+    if (r.url && !x.url) out.push(`服务"${x.name.zh || x.name.ru || x.id}"的网址不是 https 开头，网址不会显示。`);
+    if (r.phone && !x.phone) out.push(`服务"${x.name.zh || x.name.ru || x.id}"的电话格式不对，电话不会显示。`);
+  }
+  if (raw.services.length > LIMITS.services) out.push(`服务目录最多 ${LIMITS.services} 家，多出的不会发布。`);
   if (raw.minVersion && !clean.minVersion) out.push('最低版本格式不对（例如 1.0.0）。');
   if (raw.store.android && !clean.store.android) out.push('安卓商店链接不是 Google Play 或三星商店的地址。');
   if (raw.store.ios && !clean.store.ios) out.push('苹果商店链接不是 App Store 的地址。');
@@ -466,7 +573,7 @@ $('[data-config-form]').addEventListener('submit', async (e) => {
     const res = await r.json();
     if (r.ok) {
       msg.className = 'msg ok';
-      msg.textContent = '已发布。约 5 分钟内所有手机生效。';
+      msg.textContent = '已发布。服务器 5 分钟内更新；每台手机打开应用时去取（最多每 6 小时一次）。';
       loadConfig();
     } else {
       msg.textContent =

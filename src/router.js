@@ -18,6 +18,10 @@
 //   #/quran                  古兰经：继续读、常念章节、114 章目录
 //   #/quran/章[/节]          读一章（原文 + 当前语言译文）
 //   #/me                     我的：坚持与徽章、亲友圈、时间表、城市、设置、分享
+//   #/jumuah                 主麻日
+//   #/duas                   生活中的祈祷词
+//   #/names                  真主的 99 个尊名
+//   #/services               穆斯林服务（合作方名单；后台发布了才有入口）
 //   #/masjid                 清真寺：三个空间的入口
 //   #/masjid/hall            礼拜大殿
 //   #/masjid/courtyard       庭院
@@ -35,6 +39,7 @@ const LAZY = {
   jumuah: () => import("./pages/pray/jumuah.js").then((m) => m.jumuahPage),
   duas: () => import("./pages/pray/duas.js").then((m) => m.duasPage),
   names: () => import("./pages/pray/names.js").then((m) => m.namesPage),
+  services: () => import("./pages/services.js").then((m) => m.servicesPage),
   wudu: () => import("./pages/pray/wudu.js").then((m) => m.wuduPage),
   guide: () => import("./pages/pray/guide.js").then((m) => m.guidePage),
   qibla: () => import("./pages/pray/qibla.js").then((m) => m.qiblaPage),
@@ -101,6 +106,8 @@ export function resolveRoute(path, ctx) {
       return lazy("duas", ctx, []);
     case "names":
       return lazy("names", ctx, []);
+    case "services":
+      return lazy("services", ctx, []);
     case "qibla":
       return lazy("qibla", ctx, []);
     case "tasbih":
